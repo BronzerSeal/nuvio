@@ -22,7 +22,11 @@ import { useUpdateTimelineTask } from "@/entity/timeline/queries/queries";
 export default function TimelineTab() {
   const [percentageInView, setPercentageInView] = useState(100);
   const { companyId } = useParams() as { companyId?: string };
-  const { data: timeline } = useCompanyTimeline(companyId!, !!companyId);
+  const {
+    data: timeline,
+    isLoading: isTimelineLoading,
+    isError: isTimelineError,
+  } = useCompanyTimeline(companyId!, !!companyId);
   const timelineId = timeline?.id;
 
   const updateTask = useUpdateTimelineTask();
@@ -108,10 +112,10 @@ export default function TimelineTab() {
     };
   }, [timelineId]);
 
-  if (isError || isTasksError)
+  if (isTimelineError || isError || isTasksError)
     return <EmptyState text="Not found timeline or Access denied" />;
 
-  if (isLoading || isTasksLoading) {
+  if (!companyId || isTimelineLoading || isLoading || isTasksLoading) {
     return <TimelinePageSkeleton />;
   }
 
