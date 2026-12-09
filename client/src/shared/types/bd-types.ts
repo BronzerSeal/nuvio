@@ -67,6 +67,13 @@ export type Task = {
   createdAt: Date;
 };
 
+export type TaskOverview = {
+  myTasks: number;
+  inProgress: number;
+  overdue: number;
+  completed: number;
+};
+
 export type Membership = {
   companyId: string;
   createdAt: string;

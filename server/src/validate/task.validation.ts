@@ -62,6 +62,11 @@ export type CreateTaskDto = z.infer<typeof createTaskSchema>;
 export type UpdateTaskParamsDto = z.infer<typeof updateTaskParamsSchema>;
 export type UpdateTaskDto = z.infer<typeof updateTaskSchema>;
 
+export const taskOverviewParamsSchema = z.object({
+  companyId: z.string().min(1),
+});
+export type TaskOverviewParamsDto = z.infer<typeof taskOverviewParamsSchema>;
+
 export const taskResponseSchema = z.object({
   id: z.string(),
   title: z.string(),

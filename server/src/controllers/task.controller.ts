@@ -4,12 +4,21 @@ import {
   CreateTaskDto,
   UpdateTaskDto,
   UpdateTaskParamsDto,
+  TaskOverviewParamsDto,
 } from "../validate/task.validation.js";
 import { taskService } from "../services/task.service.js";
 
 type CreateTaskRequest = Request<{}, {}, CreateTaskDto>;
-
 type UpdateTaskRequest = Request<UpdateTaskParamsDto, {}, UpdateTaskDto>;
+type TaskOverviewRequest = Request<TaskOverviewParamsDto>;
+
+const getTaskOverview = async (req: TaskOverviewRequest, res: Response) => {
+  const overview = await taskService.getTaskOverview({
+    userId: req.user.id,
+    companyId: req.params.companyId,
+  });
+  return res.status(200).json(overview);
+};
 
 const newTask = async (req: CreateTaskRequest, res: Response) => {
   const task = await taskService.createTask({
@@ -36,4 +45,4 @@ const updateTask = async (req: UpdateTaskRequest, res: Response) => {
   return res.status(200).json(updated);
 };
 
-export { newTask, updateTask };
+export { newTask, updateTask, getTaskOverview };

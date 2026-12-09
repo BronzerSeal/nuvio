@@ -1,8 +1,16 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createTask } from "../model/create-task";
 import { toast } from "sonner";
 import { queryClient } from "@/shared/lib/query-client";
 import { updateTaskInfo } from "../model/update-task";
+import { getTaskOverview } from "../model/get-task-overview";
+
+export const useTaskOverview = (companyId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["task-overview", companyId],
+    queryFn: () => getTaskOverview(companyId),
+    enabled,
+  });
 
 export const useCreateTask = () => {
   return useMutation({
@@ -32,6 +40,7 @@ export const useCreateTask = () => {
       queryClient.invalidateQueries({
         queryKey: ["board-task", variables.boardId],
       });
+      queryClient.invalidateQueries({ queryKey: ["task-overview"] });
     },
   });
 };
@@ -80,6 +89,7 @@ export const useUpdateTask = (boardId: string) => {
       queryClient.invalidateQueries({
         queryKey: ["board-task", boardId],
       });
+      queryClient.invalidateQueries({ queryKey: ["task-overview"] });
     },
   });
 };

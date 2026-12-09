@@ -22,6 +22,34 @@ type UpdateTaskParams = {
   status?: TaskStatus;
 };
 
+type GetTaskOverviewParams = { userId: string; companyId: string };
+
+const getTaskOverview = async ({
+  userId,
+  companyId,
+}: GetTaskOverviewParams) => {
+  await requireCompanyRole(userId, companyId, ["member", "admin", "owner"]);
+  const now = new Date();
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const companyTask = { board: { companyId } };
+  const [myTasks, inProgress, overdue, completed] = await Promise.all([
+    prisma.task.count({ where: { ...companyTask, assigneeId: userId } }),
+    prisma.task.count({ where: { ...companyTask, status: "inProgress" } }),
+    prisma.task.count({
+      where: { ...companyTask, dueDate: { lt: now }, status: { not: "done" } },
+    }),
+    prisma.task.count({
+      where: {
+        ...companyTask,
+        status: "done",
+        createdAt: { gte: sevenDaysAgo },
+      },
+    }),
+  ]);
+  return { myTasks, inProgress, overdue, completed };
+};
+
 const createTask = async ({
   userId,
   boardId,
@@ -110,4 +138,5 @@ const updateTask = async ({
 export const taskService = {
   createTask,
   updateTask,
+  getTaskOverview,
 };

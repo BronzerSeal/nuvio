@@ -6,6 +6,13 @@ import { taskController } from "../controllers/index.js";
 
 const router = Router();
 
+router.get(
+  "/company/:companyId/overview",
+  authMiddleware,
+  validate({ params: taskValidation.taskOverviewParamsSchema }),
+  taskController.getTaskOverview,
+);
+
 // POST /task/new-task
 router.post(
   "/new-task",
