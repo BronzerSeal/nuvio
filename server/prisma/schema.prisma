@@ -27,6 +27,8 @@ model User {
   accounts      Account[]
   memberships   CompanyMember[]
   tasks         Task[]
+  createdTasks  Task[]          @relation("TaskCreator")
+  taskActivities TaskActivity[]
 
   @@unique([email])
   @@map("user")
@@ -165,6 +167,30 @@ model Task {
   board         Board         @relation(fields: [boardId], references: [id], onDelete: Cascade)
   assigneeId    String?
   assignee      User?         @relation(fields: [assigneeId], references: [id])
+  createdById   String?
+  createdBy     User?         @relation("TaskCreator", fields: [createdById], references: [id])
+  activities    TaskActivity[]
+}
+
+enum TaskActivityType {
+  created
+  statusChanged
+}
+
+model TaskActivity {
+  id        String            @id @default(cuid())
+  taskId    String
+  actorId   String
+  type      TaskActivityType
+  fromStatus TaskStatus?
+  toStatus   TaskStatus?
+  createdAt DateTime          @default(now())
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@index([actorId, createdAt])
 }
 
 //TIMELINE

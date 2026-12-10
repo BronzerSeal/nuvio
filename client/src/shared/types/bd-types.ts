@@ -74,6 +74,19 @@ export type TaskOverview = {
   completed: number;
 };
 
+export type TaskDashboard = {
+  year: number;
+  monthlyCompleted: { month: number; total: number }[];
+  recentActivity: {
+    id: string;
+    type: "created" | "statusChanged";
+    status: "inProgress" | "done" | null;
+    createdAt: string;
+    task: { id: string; title: string };
+    user: { id: string; name: string; email: string; image: string | null };
+  }[];
+};
+
 export type Membership = {
   companyId: string;
   createdAt: string;

@@ -34,6 +34,7 @@ export const SERVER_ENDPOINTS = {
   task: {
     createTask: "/task/new-task",
     overview: (companyId: string) => `/task/company/${companyId}/overview`,
+    dashboard: (companyId: string) => `/task/company/${companyId}/dashboard`,
 
     updateTasks: (boardId: string) => `/task/${boardId}`,
   },

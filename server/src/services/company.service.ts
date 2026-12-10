@@ -228,6 +228,17 @@ export const createMembership = async ({
       userId: memberId,
       companyId,
     },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+          bio: true,
+        },
+      },
+    },
   });
 };
 

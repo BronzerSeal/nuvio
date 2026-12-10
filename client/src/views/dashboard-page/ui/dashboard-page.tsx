@@ -45,9 +45,9 @@ export function DashboardPage() {
               </Card>
               <Card className="col-span-1 lg:col-span-3">
                 <CardHeader>
-                  <CardTitle>Recent Sales</CardTitle>
+                  <CardTitle>Recent activity</CardTitle>
                   <CardDescription>
-                    You made 265 sales this month.
+                    Latest task creations and status changes.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

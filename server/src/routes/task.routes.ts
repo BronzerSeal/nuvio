@@ -13,6 +13,13 @@ router.get(
   taskController.getTaskOverview,
 );
 
+router.get(
+  "/company/:companyId/dashboard",
+  authMiddleware,
+  validate({ params: taskValidation.taskOverviewParamsSchema }),
+  taskController.getTaskDashboard,
+);
+
 // POST /task/new-task
 router.post(
   "/new-task",

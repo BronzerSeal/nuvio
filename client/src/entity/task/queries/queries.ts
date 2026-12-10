@@ -4,11 +4,19 @@ import { toast } from "sonner";
 import { queryClient } from "@/shared/lib/query-client";
 import { updateTaskInfo } from "../model/update-task";
 import { getTaskOverview } from "../model/get-task-overview";
+import { getTaskDashboard } from "../model/get-task-dashboard";
 
 export const useTaskOverview = (companyId: string, enabled: boolean) =>
   useQuery({
     queryKey: ["task-overview", companyId],
     queryFn: () => getTaskOverview(companyId),
+    enabled,
+  });
+
+export const useTaskDashboard = (companyId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["task-dashboard", companyId],
+    queryFn: () => getTaskDashboard(companyId),
     enabled,
   });
 
@@ -41,6 +49,7 @@ export const useCreateTask = () => {
         queryKey: ["board-task", variables.boardId],
       });
       queryClient.invalidateQueries({ queryKey: ["task-overview"] });
+      queryClient.invalidateQueries({ queryKey: ["task-dashboard"] });
     },
   });
 };
@@ -90,6 +99,7 @@ export const useUpdateTask = (boardId: string) => {
         queryKey: ["board-task", boardId],
       });
       queryClient.invalidateQueries({ queryKey: ["task-overview"] });
+      queryClient.invalidateQueries({ queryKey: ["task-dashboard"] });
     },
   });
 };

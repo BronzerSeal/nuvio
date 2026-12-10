@@ -11,6 +11,7 @@ import { taskService } from "../services/task.service.js";
 type CreateTaskRequest = Request<{}, {}, CreateTaskDto>;
 type UpdateTaskRequest = Request<UpdateTaskParamsDto, {}, UpdateTaskDto>;
 type TaskOverviewRequest = Request<TaskOverviewParamsDto>;
+type TaskDashboardRequest = Request<TaskOverviewParamsDto>;
 
 const getTaskOverview = async (req: TaskOverviewRequest, res: Response) => {
   const overview = await taskService.getTaskOverview({
@@ -18,6 +19,14 @@ const getTaskOverview = async (req: TaskOverviewRequest, res: Response) => {
     companyId: req.params.companyId,
   });
   return res.status(200).json(overview);
+};
+
+const getTaskDashboard = async (req: TaskDashboardRequest, res: Response) => {
+  const dashboard = await taskService.getTaskDashboard({
+    userId: req.user.id,
+    companyId: req.params.companyId,
+  });
+  return res.status(200).json(dashboard);
 };
 
 const newTask = async (req: CreateTaskRequest, res: Response) => {
@@ -45,4 +54,4 @@ const updateTask = async (req: UpdateTaskRequest, res: Response) => {
   return res.status(200).json(updated);
 };
 
-export { newTask, updateTask, getTaskOverview };
+export { newTask, updateTask, getTaskOverview, getTaskDashboard };

@@ -1,30 +1,26 @@
 "use client";
 
+import { useParams } from "next/navigation";
+import { useTaskDashboard } from "@/entity/task/queries/queries";
+
 import BarChart from "@shared/ui/bkit/charts/bar-chart";
 import BarXAxis from "@shared/ui/bkit/charts/bar-x-axis";
 import Grid from "@shared/ui/bkit/charts/grid";
 import { ChartTooltip } from "@shared/ui/bkit/charts/tooltip";
 import Bar from "@shared/ui/bkit/charts/bar";
 
-const data = [
-  { name: "Jan", total: 1800 },
-  { name: "Feb", total: 2400 },
-  { name: "Mar", total: 2100 },
-  { name: "Apr", total: 2900 },
-  { name: "May", total: 3400 },
-  { name: "Jun", total: 3200 },
-  { name: "Jul", total: 3800 },
-  { name: "Aug", total: 3600 },
-  { name: "Sep", total: 4100 },
-  { name: "Oct", total: 3900 },
-  { name: "Nov", total: 4300 },
-  { name: "Dec", total: 4700 },
-];
-
 export function Overview() {
+  const { companyId } = useParams<{ companyId?: string }>();
+  const { data } = useTaskDashboard(companyId ?? "", Boolean(companyId));
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const chartData = monthNames.map((name, month) => ({
+    name,
+    total: data?.monthlyCompleted[month]?.total ?? 0,
+  }));
+
   return (
     <div className="h-[350px] w-full">
-      <BarChart aspectRatio="auto" className="h-full" data={data}>
+      <BarChart aspectRatio="auto" className="h-full" data={chartData}>
         <Grid
           horizontal
           stroke="color-mix(in oklch, var(--chart-grid) 72%, transparent)"

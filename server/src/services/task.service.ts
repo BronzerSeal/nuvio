@@ -23,6 +23,7 @@ type UpdateTaskParams = {
 };
 
 type GetTaskOverviewParams = { userId: string; companyId: string };
+type GetTaskDashboardParams = { userId: string; companyId: string };
 
 const getTaskOverview = async ({
   userId,
@@ -48,6 +49,76 @@ const getTaskOverview = async ({
     }),
   ]);
   return { myTasks, inProgress, overdue, completed };
+};
+
+const getTaskDashboard = async ({ userId, companyId }: GetTaskDashboardParams) => {
+  await requireCompanyRole(userId, companyId, ["member", "admin", "owner"]);
+
+  const tasks = await prisma.task.findMany({
+    where: { board: { companyId } },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      createdAt: true,
+      createdBy: { select: { id: true, name: true, email: true, image: true } },
+      activities: {
+        where: { type: "statusChanged", toStatus: "done" },
+        select: { createdAt: true },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const now = new Date();
+  const monthlyCompleted = Array.from({ length: 12 }, (_, month) => ({
+    month,
+    total: 0,
+  }));
+
+  for (const task of tasks) {
+    const completionDate = task.activities[0]?.createdAt ??
+      (task.status === "done" ? task.createdAt : null);
+    if (completionDate && completionDate.getFullYear() === now.getFullYear()) {
+      monthlyCompleted[completionDate.getMonth()].total += 1;
+    }
+  }
+
+  const [createdEvents, statusEvents] = await Promise.all([
+    prisma.taskActivity.findMany({
+      where: { task: { board: { companyId } }, type: "created" },
+      select: {
+        id: true, createdAt: true, type: true,
+        task: { select: { id: true, title: true } },
+        actor: { select: { id: true, name: true, email: true, image: true } },
+      },
+      orderBy: { createdAt: "desc" }, take: 10,
+    }),
+    prisma.taskActivity.findMany({
+      where: { task: { board: { companyId } }, type: "statusChanged", toStatus: { in: ["inProgress", "done"] } },
+      select: {
+        id: true, createdAt: true, type: true, toStatus: true,
+        task: { select: { id: true, title: true } },
+        actor: { select: { id: true, name: true, email: true, image: true } },
+      },
+      orderBy: { createdAt: "desc" }, take: 10,
+    }),
+  ]);
+
+  const recentActivity = [...createdEvents, ...statusEvents]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 5)
+    .map((event) => ({
+      id: event.id,
+      type: event.type,
+      status: "toStatus" in event ? event.toStatus : null,
+      createdAt: event.createdAt,
+      task: event.task,
+      user: event.actor,
+    }));
+
+  return { year: now.getFullYear(), monthlyCompleted, recentActivity };
 };
 
 const createTask = async ({
@@ -86,6 +157,7 @@ const createTask = async ({
       dueDate: dueDate ? new Date(dueDate) : null,
       boardId,
       assigneeId: assigneeId || null,
+      createdById: userId,
     },
     include: {
       assignee: {
@@ -96,6 +168,11 @@ const createTask = async ({
         },
       },
     },
+  }).then(async (task) => {
+    await prisma.taskActivity.create({
+      data: { taskId: task.id, actorId: userId, type: "created" },
+    });
+    return task;
   });
 };
 
@@ -126,17 +203,32 @@ const updateTask = async ({
     });
   }
 
-  return prisma.task.update({
+  const updated = await prisma.task.update({
     where: { id: taskId },
     data: {
       ...(status !== undefined && { status }),
       ...(position !== undefined && { position }),
     },
   });
+
+  if (status !== undefined && status !== task.status) {
+    await prisma.taskActivity.create({
+      data: {
+        taskId,
+        actorId: userId,
+        type: "statusChanged",
+        fromStatus: task.status,
+        toStatus: status,
+      },
+    });
+  }
+
+  return updated;
 };
 
 export const taskService = {
   createTask,
   updateTask,
   getTaskOverview,
+  getTaskDashboard,
 };
