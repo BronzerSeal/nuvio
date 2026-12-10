@@ -24,6 +24,11 @@ type UpdateTaskParams = {
 
 type GetTaskOverviewParams = { userId: string; companyId: string };
 type GetTaskDashboardParams = { userId: string; companyId: string };
+type GetTaskAnalyticsParams = {
+  userId: string;
+  companyId: string;
+  days: number;
+};
 
 const getTaskOverview = async ({
   userId,
@@ -119,6 +124,95 @@ const getTaskDashboard = async ({ userId, companyId }: GetTaskDashboardParams) =
     }));
 
   return { year: now.getFullYear(), monthlyCompleted, recentActivity };
+};
+
+const getTaskAnalytics = async ({
+  userId,
+  companyId,
+  days,
+}: GetTaskAnalyticsParams) => {
+  await requireCompanyRole(userId, companyId, ["member", "admin", "owner"]);
+
+  const end = new Date();
+  end.setUTCHours(24, 0, 0, 0);
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - days);
+
+  const daily = new Map<string, { created: number; completed: number }>();
+  for (let date = new Date(start); date < end; date.setUTCDate(date.getUTCDate() + 1)) {
+    daily.set(date.toISOString().slice(0, 10), { created: 0, completed: 0 });
+  }
+
+  const [tasks, completionActivities, members, activeBoards, teamMembers] = await Promise.all([
+    prisma.task.findMany({
+      where: { board: { companyId } },
+      select: {
+        createdAt: true,
+        status: true,
+        priority: true,
+        assigneeId: true,
+      },
+    }),
+    prisma.taskActivity.findMany({
+      where: {
+        task: { board: { companyId } },
+        createdAt: { gte: start, lt: end },
+        type: "statusChanged",
+        toStatus: "done",
+      },
+      select: {
+        taskId: true,
+        createdAt: true,
+        task: { select: { dueDate: true } },
+      },
+    }),
+    prisma.companyMember.findMany({
+      where: { companyId },
+      select: { user: { select: { id: true, name: true } } },
+      orderBy: { user: { name: "asc" } },
+    }),
+    prisma.board.count({
+      where: { companyId, tasks: { some: {} } },
+    }),
+    prisma.companyMember.count({ where: { companyId } }),
+  ]);
+
+  const status = { backlog: 0, inProgress: 0, done: 0 };
+  const onTimeTaskIds = new Set<string>();
+  const workload = new Map(
+    members.map(({ user }) => [user.id, { name: user.name, tasks: 0 }]),
+  );
+
+  for (const task of tasks) {
+    const item = daily.get(task.createdAt.toISOString().slice(0, 10));
+    status[task.status] += 1;
+    if (task.assigneeId) {
+      const member = workload.get(task.assigneeId);
+      if (member) member.tasks += 1;
+    }
+    if (item) item.created += 1;
+  }
+
+  for (const activity of completionActivities) {
+    const item = daily.get(activity.createdAt.toISOString().slice(0, 10));
+    if (item) item.completed += 1;
+
+    if (activity.task.dueDate && activity.createdAt <= activity.task.dueDate) {
+      onTimeTaskIds.add(activity.taskId);
+    }
+  }
+
+  return {
+    days: [...daily.entries()].map(([date, counts]) => ({ date, ...counts })),
+    status: Object.entries(status).map(([name, total]) => ({ name, total })),
+    workload: [...workload.entries()].map(([id, value]) => ({ id, ...value })),
+    cards: {
+      activeBoards,
+      highPriority: tasks.filter((task) => task.priority === "high").length,
+      teamMembers,
+      onTimeCompletion: onTimeTaskIds.size,
+    },
+  };
 };
 
 const createTask = async ({
@@ -231,4 +325,5 @@ export const taskService = {
   updateTask,
   getTaskOverview,
   getTaskDashboard,
+  getTaskAnalytics,
 };

@@ -67,6 +67,11 @@ export const taskOverviewParamsSchema = z.object({
 });
 export type TaskOverviewParamsDto = z.infer<typeof taskOverviewParamsSchema>;
 
+export const taskAnalyticsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(31).optional().default(7),
+});
+export type TaskAnalyticsQueryDto = z.infer<typeof taskAnalyticsQuerySchema>;
+
 export const taskResponseSchema = z.object({
   id: z.string(),
   title: z.string(),

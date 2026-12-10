@@ -87,6 +87,22 @@ export type TaskDashboard = {
   }[];
 };
 
+export type TaskAnalytics = {
+  days: {
+    date: string;
+    created: number;
+    completed: number;
+  }[];
+  status: { name: "backlog" | "inProgress" | "done"; total: number }[];
+  workload: { id: string; name: string; tasks: number }[];
+  cards: {
+    activeBoards: number;
+    highPriority: number;
+    teamMembers: number;
+    onTimeCompletion: number;
+  };
+};
+
 export type Membership = {
   companyId: string;
   createdAt: string;

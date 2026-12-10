@@ -5,6 +5,7 @@ import { queryClient } from "@/shared/lib/query-client";
 import { updateTaskInfo } from "../model/update-task";
 import { getTaskOverview } from "../model/get-task-overview";
 import { getTaskDashboard } from "../model/get-task-dashboard";
+import { getTaskAnalytics } from "../model/get-task-analytics";
 
 export const useTaskOverview = (companyId: string, enabled: boolean) =>
   useQuery({
@@ -17,6 +18,13 @@ export const useTaskDashboard = (companyId: string, enabled: boolean) =>
   useQuery({
     queryKey: ["task-dashboard", companyId],
     queryFn: () => getTaskDashboard(companyId),
+    enabled,
+  });
+
+export const useTaskAnalytics = (companyId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["task-analytics", companyId],
+    queryFn: () => getTaskAnalytics(companyId),
     enabled,
   });
 

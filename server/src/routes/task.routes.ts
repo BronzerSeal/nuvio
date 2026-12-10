@@ -20,6 +20,16 @@ router.get(
   taskController.getTaskDashboard,
 );
 
+router.get(
+  "/company/:companyId/analytics",
+  authMiddleware,
+  validate({
+    params: taskValidation.taskOverviewParamsSchema,
+    query: taskValidation.taskAnalyticsQuerySchema,
+  }),
+  taskController.getTaskAnalytics,
+);
+
 // POST /task/new-task
 router.post(
   "/new-task",
