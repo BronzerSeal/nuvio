@@ -24,6 +24,8 @@ export function MemberDrawer() {
   const { data: memberships } = useCompanyMemberships(companyId!, !!companyId);
   const [showForm, setShowForm] = React.useState(false);
   const [query, setQuery] = React.useState("");
+
+  console.log(memberships);
   return (
     <SidebarMenuItem>
       <Drawer direction="right">

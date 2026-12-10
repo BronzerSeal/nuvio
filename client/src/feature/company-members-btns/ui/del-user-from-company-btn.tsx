@@ -28,7 +28,7 @@ export const DelUserFromCompanyBtn = ({ memberId }: { memberId: string }) => {
       disabled={isPending}
       onClick={handleDeleteUserFromCompany}
     >
-      {<LogOut color="black" />}
+      <LogOut className="text-black dark:text-white" />
     </LiquidButton>
   );
 };

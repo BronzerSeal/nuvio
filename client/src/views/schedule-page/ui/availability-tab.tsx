@@ -15,6 +15,7 @@ const Availability = dynamic(
     })),
   {
     ssr: false,
+    loading: () => <AvailabilitySkeleton />,
   },
 );
 

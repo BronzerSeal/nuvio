@@ -111,7 +111,7 @@ export const useCreateCompanyMember = () => {
                             ...member,
                             ...data,
                             id: data.id ?? member.id,
-                            user: member.user,
+                            user: data.user ?? member.user,
                             optimistic: false,
                           }
                         : member,
@@ -140,6 +140,12 @@ export const useCreateCompanyMember = () => {
     onSettled: (_, __, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["find-users"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["company-memberships", variables.companyId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["chat-members", variables.companyId],
       });
     },
   });
@@ -171,6 +177,10 @@ export const useDeleteCompanyMember = () => {
 
       queryClient.invalidateQueries({
         queryKey: ["find-users"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["chat-members", variables.companyId],
       });
     },
   });

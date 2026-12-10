@@ -29,7 +29,7 @@ const BoardPage = () => {
       {isBoardInfoLoading ? (
         <Skeleton className="h-8 w-1/3 mb-2" />
       ) : (
-        <h1 className="text-2xl font-bold tracking-tight text-black">
+        <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">
           {boardInfo?.name}
         </h1>
       )}

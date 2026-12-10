@@ -67,6 +67,42 @@ export type Task = {
   createdAt: Date;
 };
 
+export type TaskOverview = {
+  myTasks: number;
+  inProgress: number;
+  overdue: number;
+  completed: number;
+};
+
+export type TaskDashboard = {
+  year: number;
+  monthlyCompleted: { month: number; total: number }[];
+  recentActivity: {
+    id: string;
+    type: "created" | "statusChanged";
+    status: "inProgress" | "done" | null;
+    createdAt: string;
+    task: { id: string; title: string };
+    user: { id: string; name: string; email: string; image: string | null };
+  }[];
+};
+
+export type TaskAnalytics = {
+  days: {
+    date: string;
+    created: number;
+    completed: number;
+  }[];
+  status: { name: "backlog" | "inProgress" | "done"; total: number }[];
+  workload: { id: string; name: string; tasks: number }[];
+  cards: {
+    activeBoards: number;
+    highPriority: number;
+    teamMembers: number;
+    onTimeCompletion: number;
+  };
+};
+
 export type Membership = {
   companyId: string;
   createdAt: string;

@@ -25,7 +25,6 @@ import { Main } from "@shared/ui/main";
 import { NewChat } from "./new-chat";
 import { useParams } from "next/navigation";
 import {
-  useChatMembers,
   useChatMessages,
   useConversation,
   useSendChatMessage,

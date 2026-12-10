@@ -27,7 +27,7 @@ export const AddUserToCompanyBtn = ({ memberId }: { memberId: string }) => {
       disabled={isPending}
       onClick={handleAddUserToCompany}
     >
-      <Plus />
+      <Plus className="text-black dark:text-white" />
     </LiquidButton>
   );
 };
