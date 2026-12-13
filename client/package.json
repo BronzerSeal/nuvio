@@ -9,7 +9,9 @@
     "lint": "eslint",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "analyze": "next experimental-analyze"
+    "analyze": "next experimental-analyze",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -75,6 +77,19 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "prettier": "^3.9.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "storybook": "^11.0.5",
+    "@storybook/nextjs-vite": "^11.0.5",
+    "@chromatic-com/storybook": "latest",
+    "@storybook/addon-vitest": "^11.0.5",
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/addon-onboarding": "^11.0.5",
+    "vite": "latest",
+    "eslint-plugin-storybook": "^11.0.5",
+    "vitest": "^4",
+    "@vitest/browser-playwright": "^4",
+    "@vitest/coverage-v8": "^4",
+    "playwright": "latest"
   }
 }
