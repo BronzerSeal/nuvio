@@ -60,6 +60,7 @@ export function FrameButton({
     "hover:bg-current/10",
 
     "active:scale-[0.985]",
+    "disabled:pointer-events-none disabled:opacity-50",
 
     variant === "default" && [
       "dark:bg-white bg-black hover:bg-black text-white dark:text-black",
