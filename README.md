@@ -1,119 +1,99 @@
 # Nuvio
 
-Nuvio is a company workspace app for boards, tasks, scheduling, timelines, availability planning, members, and role-based access.
+Nuvio is a collaborative company workspace for task management, Kanban boards, schedules, timelines, availability planning, dashboards, analytics, and direct team chat.
 
 Production: https://nuvio-coral.vercel.app/
 
 ## Features
 
-- Company workspaces with members and roles: `owner`, `admin`, `member`
-- Boards with kanban-style tasks
-- Schedule page with two main tabs:
-  - `Availability`: weekly availability calendar with draggable/resizable time spans
-  - `Timeline`: role rows with draggable timeline tasks
-- Real-time sync via Socket.IO rooms
-- Authentication with Better Auth and Google OAuth
-- PostgreSQL database through Prisma
-- API validation with Zod
-- API documentation through OpenAPI/Swagger
-- Next.js App Router frontend with React Query and Tailwind CSS
+- Company workspaces with membership roles: `owner`, `admin`, and `member`
+- Google OAuth through Better Auth
+- Kanban boards with draggable tasks and real-time board updates
+- Dashboard with overview cards, task summaries, recent activity, and analytics charts
+- Schedule with two tabs:
+  - `Availability`: weekly availability with draggable and resizable time spans
+  - `Timeline`: rows and draggable timeline tasks
+- Company member management and user search
+- Direct conversations and real-time chat messages between company members
+- Server-status indicator on the sign-in screen
+- Light/dark appearance settings
+- Responsive UI with loading, empty, and error states
+- Shared UI component library with Storybook stories, accessibility checks, and Vitest integration
+- PostgreSQL persistence through Prisma
+- Zod request validation and generated OpenAPI documentation
+- Socket.IO rooms for boards, schedules, and conversations
 
 ## Tech Stack
 
 Client:
 
-- Next.js App Router
-- React 19
-- TypeScript
-- Tailwind CSS
+- Next.js 16 App Router
+- React 19 and TypeScript
+- Tailwind CSS 4
 - TanStack Query
 - Axios
 - Socket.IO client
 - dnd-kit
-- Better Auth client helpers
+- Better Auth client
+- Visx, D3, Framer Motion, Lottie, and React Resizable Panels
+- Storybook 11, Vitest, Playwright, and Chromatic tooling
 
 Server:
 
-- Node.js
-- Express 5
-- TypeScript
-- Prisma
-- PostgreSQL
-- Better Auth
+- Node.js, Express 5, and TypeScript
+- Prisma 7 with PostgreSQL
+- Better Auth with the Prisma adapter
 - Socket.IO
-- Zod validation
+- Zod and `@asteasolutions/zod-to-openapi`
 - Swagger UI / OpenAPI
+- Docker Compose for PostgreSQL, the backend, and Redis
 
 ## Project Structure
 
 ```txt
 .
 |-- client/                 # Next.js frontend
+|   |-- .storybook/         # Storybook configuration
 |   `-- src/
 |       |-- app/            # App Router pages and route groups
 |       |-- views/          # Page-level screens
-|       |-- widgets/        # Larger UI blocks used across pages
+|       |-- widgets/        # Composed reusable page blocks
 |       |-- feature/        # User-facing feature modules
-|       |-- entity/         # Domain entities, queries, models and UI
-|       `-- shared/         # Shared UI, API clients, providers, config and utils
+|       |-- entity/         # Domain entities, API models and queries
+|       `-- shared/         # UI primitives, providers, API and utilities
 |
 |-- server/                 # Express backend
 |   |-- prisma/             # Prisma schema
+|   |-- scripts/            # Local data/bootstrap scripts
 |   `-- src/
 |       |-- controllers/    # HTTP controllers
 |       |-- services/       # Business logic
 |       |-- routes/         # Express routes
 |       |-- validate/       # Zod schemas
 |       |-- middleware/     # Auth, validation and error handling
-|       |-- sockets/        # Socket.IO room handlers
-|       |-- docs/           # OpenAPI registry/routes
-|       |-- lib/            # Prisma, auth and OpenAPI setup
-|       `-- generated/      # Generated Prisma client
+|       |-- sockets/        # Socket.IO handlers
+|       |-- docs/           # OpenAPI registry and route definitions
+|       `-- lib/            # Prisma, auth and OpenAPI setup
+|-- server/compose.yaml     # Local PostgreSQL/backend/Redis stack
 `-- README.md
 ```
 
-The frontend mostly follows a Feature-Sliced style:
-
-- `views/*`: route screens, for example `schedule-page`
-- `entity/*`: domain-specific data, queries, model helpers and UI
-- `shared/*`: generic primitives and infrastructure
-- `widgets/*`: composed reusable page blocks
-- `feature/*`: standalone user actions or flows
+The frontend follows a Feature-Sliced style: `views` orchestrate screens, `widgets` compose page blocks, `feature` contains user actions, `entity` owns domain data and UI, and `shared` contains reusable infrastructure and primitives.
 
 ## Main Client Routes
 
 ```txt
-/                         # auth entry
-/auth/error               # auth error page
-/dashboard                # dashboards/company selection
-/dashboard/[companyId]    # company dashboard
-/dashboard/[companyId]/boards
-/dashboard/[companyId]/tasks
-/dashboard/[companyId]/schedule
-/account/settings
-```
-
-The schedule page is currently split into:
-
-- `client/src/views/schedule-page/ui/availability-tab.tsx`
-- `client/src/views/schedule-page/ui/timeline-tab.tsx`
-
-Availability entity files live in:
-
-```txt
-client/src/entity/availability/
-|-- model/
-|-- queries/
-`-- ui/
-```
-
-Timeline entity files live in:
-
-```txt
-client/src/entity/timeline/
-|-- model/
-|-- queries/
-`-- ui/
+/                                      # Sign-in entry
+/auth/error                            # Authentication error
+/dashboard                             # Company selection
+/dashboard/[companyId]                 # Company dashboard / overview
+/dashboard/[companyId]/boards          # Company boards
+/dashboard/[companyId]/boards/[boardId]# Board tasks
+/dashboard/[companyId]/tasks           # All company tasks
+/dashboard/[companyId]/schedule        # Availability and timeline
+/dashboard/[companyId]/chat            # Direct team chat
+/dashboard/[companyId]/settings/profile
+/dashboard/[companyId]/settings/appearance
 ```
 
 ## Getting Started
@@ -128,14 +108,12 @@ cd ../client
 npm install
 ```
 
-Start the backend:
+Create the environment files described below, then start the services in separate terminals:
 
 ```bash
 cd server
 npm run dev
 ```
-
-Start the frontend:
 
 ```bash
 cd client
@@ -148,6 +126,18 @@ Default local URLs:
 - Server: http://localhost:8000
 - API docs: http://localhost:8000/docs
 - OpenAPI JSON: http://localhost:8000/docs-json
+- Server health check: http://localhost:8000/api/server/server-status
+
+### Docker Compose
+
+The backend compose file starts PostgreSQL on host port `55432`, Redis on `6379`, and the backend on `8000`:
+
+```bash
+cd server
+docker compose up --build
+```
+
+The compose stack expects `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in `server/.env` or in the shell environment. The backend container uses the internal PostgreSQL and Redis service names.
 
 ## Environment Variables
 
@@ -158,60 +148,47 @@ NEXT_PUBLIC_BASE_URL=http://localhost:8000
 NEXT_PUBLIC_WEBSITE_URL=http://localhost:3000
 ```
 
-`NEXT_PUBLIC_BASE_URL` is used by Next rewrites and Socket.IO. Axios requests use the local `/api` base URL and are proxied to the backend by `client/next.config.ts`.
+`NEXT_PUBLIC_BASE_URL` is used for Next rewrites and Socket.IO. HTTP requests use the local `/api` base URL and are proxied by `client/next.config.ts`.
 
 Server `.env`:
 
 ```env
 DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>?sslmode=require
 PORT=8000
-BETTER_AUTH_SECRET=your_secret
-BETTER_AUTH_URL=http://localhost:3000
 WEBSITE_URL=http://localhost:3000
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+REDIS_URL=redis://localhost:6379
 ```
+
+`REDIS_URL` is provided for the local infrastructure stack. PostgreSQL, auth, and Google OAuth settings are required for a working local application.
 
 ## Database
 
-Prisma schema:
-
-```txt
-server/prisma/schema.prisma
-```
-
-Generate Prisma client:
+The Prisma schema is in `server/prisma/schema.prisma`.
 
 ```bash
 cd server
 npx prisma generate
-```
-
-Push schema changes:
-
-```bash
-cd server
 npx prisma db push
 ```
 
-Important domain models:
+Main domain models:
 
-- `User`
-- `Company`
-- `CompanyMember`
-- `Board`
-- `Task`
-- `Timeline`
-- `TimelineRow`
-- `TimelineTask`
-- `Availability`
-- `TimeSpan`
+- `User`, `Session`, `Account`, and `Verification`
+- `Company` and `CompanyMember`
+- `Board`, `Task`, and `TaskActivity`
+- `Timeline`, `TimelineRow`, and `TimelineTask`
+- `Availability` and `TimeSpan`
+- `Chat`, `ChatConversation`, and `ChatMessage`
 
 ## API Overview
 
-All app API routes are mounted under `/api`.
+All application endpoints are mounted under `/api` and require authentication unless stated otherwise.
 
-Company:
+Company and members:
 
 - `POST /api/company/join-or-create`
 - `GET /api/company/user-companies`
@@ -223,20 +200,20 @@ Company:
 - `GET /api/company/:companyId/timeline`
 - `GET /api/company/:companyId/availability`
 
-Board:
+Boards and tasks:
 
 - `POST /api/board/new-board`
 - `GET /api/board/company/:companyId`
 - `GET /api/board/:boardId/tasks`
 - `GET /api/board/:companyId/boards/:boardId`
 - `DELETE /api/board/:boardId`
-
-Task:
-
 - `POST /api/task/new-task`
 - `PATCH /api/task/:taskId`
+- `GET /api/task/company/:companyId/overview`
+- `GET /api/task/company/:companyId/dashboard`
+- `GET /api/task/company/:companyId/analytics`
 
-Timeline:
+Schedule:
 
 - `GET /api/timeline/:timelineId/rows`
 - `POST /api/timeline/:timelineId/rows`
@@ -245,63 +222,47 @@ Timeline:
 - `POST /api/timeline/:timelineId/rows/:rowId/tasks`
 - `PATCH /api/timeline/:timelineId/tasks/:taskId`
 - `DELETE /api/timeline/:timelineId/tasks`
-
-Availability:
-
 - `GET /api/availability/:availabilityId/timeSpans`
 - `POST /api/availability/:availabilityId/timeSpans`
 - `PATCH /api/availability/:availabilityId/timeSpans/:timeSpanId`
 - `DELETE /api/availability/:availabilityId/timeSpans/:timeSpanId`
 
-Better Auth:
+Chat and system:
 
-- `/api/auth/*`
+- `GET /api/chat/:companyId`
+- `GET /api/chat/:companyId/conversation/:userId`
+- `GET /api/chat/:companyId/:conversationId`
+- `POST /api/chat/:companyId/:conversationId`
+- `GET /api/server/server-status`
+- `/api/auth/*` — Better Auth handlers
 
-For the complete current contract, use Swagger:
-
-```txt
-http://localhost:8000/docs
-```
+For request schemas and response models, use Swagger at `/docs` or the JSON contract at `/docs-json`.
 
 ## Real-Time Updates
 
-Socket.IO is initialized in `server/src/server.ts` and registered through `server/src/sockets/index.ts`.
+Socket.IO is initialized in `server/src/server.ts`; handlers are registered from `server/src/sockets/index.ts`.
 
-Current rooms:
+- Boards: `join-board`, `board-updated`
+- Schedule room (`schedule:<companyId>`): `join-schedule`, `leave-schedule`, `timeline-row-updated`, `timeline-task-updated`, `availability-updated`
+- Conversations: `join-conversation` (messages are delivered through the conversation room)
 
-- Timeline room: `timelineId`
-- Availability room: `availabilityId`
-- Board room: board-specific socket handlers
-
-Timeline socket events:
-
-- Client emits `join-timeline`
-- Client emits `leave-timeline`
-- Server emits `timeline-task-updated`
-- Server emits `timeline-row-updated`
-
-Availability socket events:
-
-- Client emits `join-availability`
-- Client emits `leave-availability`
-- Server emits `availability-updated`
-
-The schedule tabs join and leave rooms based on the active tab. React Query invalidates entity query keys after socket events, so the UI refetches fresh data from the API.
+The client joins and leaves rooms as views mount or change. Socket events invalidate the relevant TanStack Query keys so the API remains the source of truth for refreshed data.
 
 ## Client Data Flow
 
-- API endpoints are declared in `client/src/shared/config/server-endpoints.ts`
-- Axios instance lives in `client/src/shared/api/http.ts`
-- Socket singleton lives in `client/src/shared/api/websockets.ts`
-- React Query client lives in `client/src/shared/lib/query-client.ts`
-- Entity queries live in `client/src/entity/*/queries`
+- API endpoint constants: `client/src/shared/config/server-endpoints.ts`
+- Axios client and `/api` proxy: `client/src/shared/api/http.ts` and `client/next.config.ts`
+- Socket singleton: `client/src/shared/api/websockets.ts`
+- Query client: `client/src/shared/lib/query-client.ts`
+- Domain queries and API models: `client/src/entity/*`
+- Shared components and stories: `client/src/shared/ui/*`
 
 Typical entity shape:
 
 ```txt
 entity/<name>/
-|-- model/      # API calls, helpers, domain transforms
-|-- queries/    # React Query hooks
+|-- model/      # API calls and domain transforms
+|-- queries/    # TanStack Query hooks
 |-- ui/         # Entity UI components
 `-- index.ts    # Public exports
 ```
@@ -317,6 +278,9 @@ npm run start
 npm run lint
 npm run lint:fix
 npm run typecheck
+npm run analyze
+npm run storybook
+npm run build-storybook
 ```
 
 Server:
@@ -329,15 +293,14 @@ npm run start
 
 ## Development Notes
 
-- Keep page orchestration in `views`, not inside entity UI components.
-- Keep server requests and React Query hooks inside the matching `entity/*`.
-- Shared UI primitives should stay in `shared/ui`.
-- WebSocket handlers should only join/leave rooms and broadcast events; data refresh should still happen through React Query invalidation.
-- Keep route validation in `server/src/validate` and call it through `validate(...)` middleware.
-- Add or update OpenAPI docs in `server/src/docs/routes` when changing API contracts.
+- Keep page orchestration in `views`; keep reusable domain behavior in `entity` and `feature`.
+- Keep shared UI primitives in `shared/ui` and add a Storybook story for reusable components.
+- Keep server requests and TanStack Query hooks in the matching entity module.
+- Use Socket.IO for room membership and notifications; refresh authoritative data through query invalidation.
+- Keep route validation in `server/src/validate` and apply it through `validate(...)` middleware.
+- Update the relevant OpenAPI route definition in `server/src/docs/routes` when changing an API contract.
+- Enforce company membership and roles on the server with `authMiddleware` and `requireCompanyRole`; client guards are only a UX layer.
 
-## Auth and Access Control
+## Authentication and Access Control
 
-Authentication is handled by Better Auth. Protected server routes use `authMiddleware`.
-
-Company-sensitive operations should check membership and role through server helpers/middleware, not only through client-side UI guards.
+Better Auth handles sessions and Google OAuth. Protected routes use `authMiddleware`. Company-sensitive operations verify membership and the required role on the server, including board, task, schedule, chat, and member-management operations.
