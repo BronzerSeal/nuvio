@@ -20,6 +20,11 @@ export const DATA = {
       icon: StickyNotes,
     },
     {
+      title: "Visual board",
+      url: "/visual-board",
+      icon: Palette,
+    },
+    {
       title: "Schedule",
       url: "/schedule",
       icon: ClipboardClock,
