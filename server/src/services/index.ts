@@ -5,3 +5,4 @@ export * as companyService from "./company.service.js";
 export * as timelineService from "./timeline.service.js";
 export * as availabilityService from "./availability.service.js";
 export * as chatService from "./chat.service.js";
+export * as visualBoardService from "./visual-board.service.js";

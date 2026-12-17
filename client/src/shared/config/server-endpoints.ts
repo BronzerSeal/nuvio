@@ -67,6 +67,12 @@ export const SERVER_ENDPOINTS = {
     getChatMessages: (companyId: string, conversationId: string) =>
       `/chat/${companyId}/${conversationId}`,
   },
+  visualBoard: {
+    getVisualBoard: (companyId: string) =>
+      `/visual-board/company/${companyId}`,
+    updateVisualBoard: (companyId: string) =>
+      `/visual-board/company/${companyId}`,
+  },
   server: {
     serverStatus: "server/server-status",
   },

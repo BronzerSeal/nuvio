@@ -75,7 +75,7 @@ export const joinOrCreate = async ({
       },
     });
 
-    //COMPANY TIMELINE && AVAILABILITY && CHAT
+    //COMPANY TIMELINE && AVAILABILITY && CHAT && VisualBoard
     await prisma.timeline.create({
       data: {
         companyId: company.id,
@@ -89,6 +89,12 @@ export const joinOrCreate = async ({
     });
 
     await prisma.chat.create({
+      data: {
+        companyId: company.id,
+      },
+    });
+
+    await prisma.visualBoard.create({
       data: {
         companyId: company.id,
       },

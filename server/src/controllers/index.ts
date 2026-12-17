@@ -5,3 +5,4 @@ export * as companyController from "./company.controller.js";
 export * as timelineController from "./timeline.controller.js";
 export * as availabilityController from "./availability.controller.js";
 export * as chatController from "./chat.controller.js";
+export * as visualBoardController from "./visual-board.controller.js";
