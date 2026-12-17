@@ -7,14 +7,17 @@ import "@excalidraw/excalidraw/index.css";
 import { useTheme } from "next-themes";
 import { useParams } from "next/navigation";
 import { useUpdateVisualBoard, useVisualBoard } from "@/entity/visual-board";
+import { socket } from "@/shared/api/websockets";
+import { queryClient } from "@/shared/lib/query-client";
 
 export const VisualBoardCanvas = () => {
   const { resolvedTheme } = useTheme();
   const { companyId } = useParams<{ companyId: string }>();
-  const { data: visualBoard, isLoading, isError } = useVisualBoard(
-    companyId,
-    Boolean(companyId),
-  );
+  const {
+    data: visualBoard,
+    isLoading,
+    isError,
+  } = useVisualBoard(companyId, Boolean(companyId));
   const { mutate: saveVisualBoard } = useUpdateVisualBoard();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [excalidrawAPI, setExcalidrawAPI] =
@@ -36,8 +39,46 @@ export const VisualBoardCanvas = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!excalidrawAPI || !visualBoard?.data) return;
+
+    const { elements, files } = visualBoard.data;
+
+    excalidrawAPI.updateScene({
+      elements,
+      appState: {
+        viewBackgroundColor,
+      },
+    });
+
+    if (files) {
+      excalidrawAPI.addFiles(Object.values(files));
+    }
+  }, [excalidrawAPI, visualBoard?.data, viewBackgroundColor]);
+
+  //WEBSOCKETS
+  useEffect(() => {
+    socket.emit("join-visual-board", companyId);
+  }, [companyId]);
+
+  useEffect(() => {
+    socket.on("visual-board-updated", () => {
+      queryClient.invalidateQueries({
+        queryKey: ["visual-board", companyId],
+      });
+    });
+
+    return () => {
+      socket.off("visual-board-updated");
+    };
+  }, [companyId]);
+
   if (isLoading) {
-    return <div className="flex h-full items-center justify-center">Loading board...</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        Loading board...
+      </div>
+    );
   }
 
   if (isError || !visualBoard) {
