@@ -15,4 +15,7 @@ export const SITE_ENDPOINTS = {
 
   settings: (companyId: string, settingsType: string) =>
     `${SITE_URL}/dashboard/${companyId}/settings/${settingsType}`,
+
+  visualBoard: (companyId: string) =>
+    `${SITE_URL}/dashboard/${companyId}/visual-board`,
 };
