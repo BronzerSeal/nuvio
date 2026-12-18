@@ -94,6 +94,11 @@ export const VisualBoardCanvas = () => {
       <Excalidraw
         theme={isDark ? "dark" : "light"}
         excalidrawAPI={setExcalidrawAPI}
+        UIOptions={{
+          tools: {
+            image: false,
+          },
+        }}
         initialData={{
           ...visualBoard.data,
           appState: {
