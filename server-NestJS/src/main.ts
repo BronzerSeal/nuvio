@@ -3,7 +3,9 @@ import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bodyParser: false, // Required for Better Auth
+  });
   app.enableShutdownHooks();
 
   app.useGlobalPipes(new ValidationPipe());
