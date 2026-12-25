@@ -1,0 +1,306 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  bio           String?   @default("")
+  urls          Url[]     
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  memberships   CompanyMember[]
+  tasks         Task[]
+  createdTasks  Task[]          @relation("TaskCreator")
+  taskActivities TaskActivity[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Url {
+  id        String   @id @default(cuid())   
+  userId    String
+  value     String
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String   @unique()
+  logo      String   @default("gallery")
+  plan      String?
+  createdAt DateTime @default(now())
+
+  members CompanyMember[]
+  boards  Board[]
+  timeline Timeline?
+  availability Availability?
+  chat Chat?
+  visualBoard  VisualBoard?
+}
+
+enum CompanyRoles {
+  member
+  admin
+  owner
+}
+
+
+model CompanyMember {
+  id        String        @id @default(cuid())
+  role      CompanyRoles  @default(member) 
+
+  userId    String
+  companyId String
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, companyId])
+  @@index([companyId])
+}
+
+// BOARD
+model Board {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String
+  tasks     Task[]
+  
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+enum TaskStatus {
+  backlog
+  inProgress
+  done
+}
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+
+model Task {
+  id            String        @id @default(cuid())
+  title         String
+  description   String?
+
+  priority      TaskPriority  @default(low)
+  status        TaskStatus    @default(backlog)
+  position      Int           @default(0)
+  
+  dueDate       DateTime?
+  createdAt     DateTime      @default(now())
+
+
+  boardId       String
+  board         Board         @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  assigneeId    String?
+  assignee      User?         @relation(fields: [assigneeId], references: [id])
+  createdById   String?
+  createdBy     User?         @relation("TaskCreator", fields: [createdById], references: [id])
+  activities    TaskActivity[]
+}
+
+enum TaskActivityType {
+  created
+  statusChanged
+}
+
+model TaskActivity {
+  id        String            @id @default(cuid())
+  taskId    String
+  actorId   String
+  type      TaskActivityType
+  fromStatus TaskStatus?
+  toStatus   TaskStatus?
+  createdAt DateTime          @default(now())
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+//TIMELINE
+
+model Timeline {
+  id          String          @id @default(cuid())
+  companyId   String          @unique()
+
+  rows        TimelineRow[]
+
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model TimelineRow {
+  id          String          @id @default(cuid())
+  timelineId  String
+  label       String
+  capacity    Int             @default(0)
+
+  tasks       TimelineTask[]
+  timeline    Timeline        @relation(fields: [timelineId], references: [id],onDelete: Cascade)
+  
+  @@unique([timelineId, label])
+}
+
+enum TaskType {
+meeting
+workshop
+break
+review
+}
+
+model TimelineTask {
+  id            String      @id @default(cuid())
+  rowId         String
+
+  startTime     String
+  duration      Int
+  title         String
+  type          TaskType
+  attendees     Int
+
+  row           TimelineRow @relation(fields: [rowId], references: [id],onDelete: Cascade)
+}
+  
+
+// Availability
+
+model Availability {
+  id          String          @id @default(cuid())
+  companyId   String          @unique()
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  timeSpans   TimeSpan[]
+}
+
+model TimeSpan {
+  id              String      @id @default(cuid())
+  availabilityId  String
+  weekDay         Int
+  startTime       String // "10:00"
+  endTime         String // "12:00"
+  active          Boolean
+
+  availability    Availability @relation(fields: [availabilityId],references: [id], onDelete: Cascade)
+}
+
+//CHAT
+
+model Chat {
+  id          String          @id @default(cuid())
+  companyId   String          @unique()
+  conversations ChatConversation[]
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model ChatConversation {
+  id       String @id @default(cuid())
+  chatId   String
+  user1Id  String
+  user2Id  String
+
+  chat     Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@unique([chatId, user1Id, user2Id])
+}
+
+model ChatMessage {
+  id          String        @id @default(cuid())
+  conversationId       String
+  senderId    String
+  message     String
+
+  createdAt   DateTime      @default(now())
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+//visual board
+model VisualBoard {
+  id            String        @id @default(cuid())
+  companyId     String        @unique()
+  data          Json          @default("{}")
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+ 
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
