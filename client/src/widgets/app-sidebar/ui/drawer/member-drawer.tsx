@@ -1,5 +1,5 @@
 "use client";
-import { useCompanyMemberships } from "@/entity/company";
+import { useCompanyMemberships, useCompanyMembersHook } from "@/entity/company";
 import { Button } from "@/shared/ui/button";
 import {
   Drawer,
@@ -21,7 +21,11 @@ import SearchResults from "./search-results";
 
 export function MemberDrawer() {
   const { companyId } = useParams() as { companyId: string | undefined };
-  const { data: memberships } = useCompanyMemberships(companyId!, !!companyId);
+  // const { data: memberships } = useCompanyMemberships(companyId!, !!companyId);
+  const { members: memberships, cursor } = useCompanyMembersHook(
+    companyId!,
+    !!companyId,
+  );
   const [showForm, setShowForm] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
@@ -67,6 +71,9 @@ export function MemberDrawer() {
               ))
             )}
           </div>
+
+          {cursor}
+
           <DrawerFooter>
             <DrawerClose asChild>
               <Button variant="outline" className="w-full">

@@ -8,6 +8,8 @@ async function bootstrap() {
   });
   app.enableShutdownHooks();
 
+  app.setGlobalPrefix('api');
+
   app.useGlobalPipes(new ValidationPipe());
 
   await app.listen(process.env.PORT ?? 3000);

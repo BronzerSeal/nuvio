@@ -185,6 +185,7 @@ export const getCompanyMembers = async ({
       },
     },
     take: take + 1,
+    skip: cursorId ? 1 : undefined,
 
     cursor: cursorId ? { id: cursorId } : undefined,
 
