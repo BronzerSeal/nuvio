@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateOrJoinCompanyDto } from './dto/join-or-create-company.dto.js';
 import { CompanyMembersDto } from './dto/company-members.dto.js';
 import { CreateMemberDto } from './dto/create-member.dto.js';
+import { GetCompanyTasksDto } from './dto/get-company-members.dto.js';
 
 @Injectable()
 export class CompanyService {
@@ -212,7 +213,9 @@ export class CompanyService {
     });
   };
 
-  getTasks = async (companyId: string, limit: string, cursorId?: string) => {
+  getTasks = async (companyId: string, query: GetCompanyTasksDto) => {
+    const { limit, cursorId } = query;
+
     const take = Number.isFinite(Number(limit)) ? Number(limit) : 50;
 
     const tasks = await this.prisma.task.findMany({

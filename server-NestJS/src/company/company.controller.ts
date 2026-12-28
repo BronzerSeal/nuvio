@@ -15,6 +15,8 @@ import { CompanyMembersDto } from './dto/company-members.dto.js';
 import { CreateMemberDto } from './dto/create-member.dto.js';
 import { CompanyRole } from '../guards/companyRole.guard.js';
 import { CompanyRoles } from '../decorators/company-roles.decorator.js';
+import { GetCompanyMembersDto } from './dto/get-company-tasks.dto.js';
+import { GetCompanyTasksDto } from './dto/get-company-members.dto.js';
 
 @Controller('company')
 export class CompanyController {
@@ -37,13 +39,11 @@ export class CompanyController {
   getCompanyMemberships(
     @Session() session: UserSession,
     @Param('companyId') companyId: string,
-    @Query('limit') limit: string,
-    @Query('cursorId') cursorId?: string,
+    @Query() query: GetCompanyMembersDto,
   ) {
     return this.companyService.getCompanyMembers(session.user.id, {
       companyId,
-      limit,
-      cursorId,
+      ...query,
     });
   }
 
@@ -77,10 +77,9 @@ export class CompanyController {
   @CompanyRoles('owner', 'admin', 'member')
   getCompanyTasks(
     @Param('companyId') companyId: string,
-    @Query('limit') limit: string,
-    @Query('cursor') cursor?: string,
+    @Query() query: GetCompanyTasksDto,
   ) {
-    return this.companyService.getTasks(companyId, limit, cursor);
+    return this.companyService.getTasks(companyId, query);
   }
 
   @Get('/:companyId/tasks-count')

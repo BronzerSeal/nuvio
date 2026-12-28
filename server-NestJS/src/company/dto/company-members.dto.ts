@@ -1,12 +1,14 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class CompanyMembersDto {
   @IsString()
   companyId: string;
 
-  @IsString()
-  @IsOptional()
-  limit: string;
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit: number;
 
   @IsString()
   @IsOptional()
