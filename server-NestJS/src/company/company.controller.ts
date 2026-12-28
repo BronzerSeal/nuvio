@@ -11,7 +11,6 @@ import {
 import { CompanyService } from './company.service.js';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { CreateOrJoinCompanyDto } from './dto/join-or-create-company.dto.js';
-import { CompanyMembersDto } from './dto/company-members.dto.js';
 import { CreateMemberDto } from './dto/create-member.dto.js';
 import { CompanyRole } from '../guards/companyRole.guard.js';
 import { CompanyRoles } from '../decorators/company-roles.decorator.js';
