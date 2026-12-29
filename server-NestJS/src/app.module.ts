@@ -6,6 +6,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 // import { auth } from "./auth";
 import { AuthModule } from './auth/auth.module.js';
 import { CompanyModule } from './company/company.module.js';
+import { BoardModule } from './board/board.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { CompanyModule } from './company/company.module.js';
     AuthModule,
     PrismaModule,
     CompanyModule,
+    BoardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
