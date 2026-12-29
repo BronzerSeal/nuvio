@@ -79,6 +79,22 @@ export const joinOrCreate = async ({
     await prisma.timeline.create({
       data: {
         companyId: company.id,
+        rows: {
+          create: [
+            {
+              label: "Frontend",
+              capacity: 0,
+            },
+            {
+              label: "Backend",
+              capacity: 0,
+            },
+            {
+              label: "QA",
+              capacity: 0,
+            },
+          ],
+        },
       },
     });
 
