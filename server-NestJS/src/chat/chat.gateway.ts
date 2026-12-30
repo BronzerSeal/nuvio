@@ -1,10 +1,13 @@
 import {
   ConnectedSocket,
   MessageBody,
+  OnGatewayConnection,
+  OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
+  WebSocketServer,
 } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
+import type { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
   cors: {
@@ -12,7 +15,18 @@ import type { Socket } from 'socket.io';
     credentials: true,
   },
 })
-export class ChatGateway {
+export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  @WebSocketServer()
+  server: Server;
+
+  handleConnection(client: Socket) {
+    console.log('Client connected:', client.id);
+  }
+
+  handleDisconnect(client: Socket) {
+    console.log('Client disconnected:', client.id);
+  }
+
   @SubscribeMessage('join-conversation')
   handleJoinConversation(
     @MessageBody() conversationId: string,
@@ -20,5 +34,9 @@ export class ChatGateway {
   ) {
     socket.join(conversationId);
     console.log('joined conversation:', conversationId);
+  }
+
+  emitConversationUpdated(conversationId: string) {
+    this.server.to(conversationId).emit('conversation-updated');
   }
 }

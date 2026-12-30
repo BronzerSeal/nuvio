@@ -1,7 +1,7 @@
-import { IsString, Min } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class SendChatMsgDto {
   @IsString()
-  @Min(1)
+  @IsNotEmpty()
   message: string;
 }

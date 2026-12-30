@@ -31,32 +31,28 @@ export class ChatController {
   @Get('/:companyId/conversation/:userId')
   @UseGuards(CompanyRole)
   @CompanyRoles('owner', 'admin', 'member')
-  getChatConversation(
+  getConversation(
     @Session() session: UserSession,
     @Param('companyId') companyId: string,
     @Param('userId') userId: string,
-    @Query() query: CursorAndLimitDto,
   ) {
-    return this.chatService.getChatMessages(
-      session.user.id,
-      companyId,
-      userId,
-      query,
-    );
+    return this.chatService.getConversation(session.user.id, companyId, userId);
   }
 
   @Get('/:companyId/:conversationId')
   @UseGuards(CompanyRole)
   @CompanyRoles('owner', 'admin', 'member')
-  getConversation(
+  getChatMessages(
     @Session() session: UserSession,
     @Param('companyId') companyId: string,
     @Param('conversationId') conversationId: string,
+    @Query() query: CursorAndLimitDto,
   ) {
-    return this.chatService.getConversation(
+    return this.chatService.getChatMessages(
       session.user.id,
       companyId,
       conversationId,
+      query,
     );
   }
 

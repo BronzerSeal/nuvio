@@ -11,6 +11,7 @@ const getChatMembers = async (
     {
       params: {
         cursorId,
+        limit: 10,
       },
     },
   );

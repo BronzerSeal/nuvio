@@ -26,6 +26,7 @@ import { NewChat } from "./new-chat";
 import { useParams } from "next/navigation";
 import {
   useChatMessages,
+  useChatMessagesHook,
   useConversation,
   useSendChatMessage,
 } from "@/entity/chat";
@@ -60,7 +61,7 @@ export default function ChatPage() {
     !!companyId && !!selectedUser?.user.id,
   );
 
-  const { data: messages } = useChatMessages(
+  const { messages, cursor: chatMessagesCursor } = useChatMessagesHook(
     companyId!,
     conversation?.conversationId!,
     !!conversation?.conversationId,
@@ -299,6 +300,7 @@ export default function ChatPage() {
                   <div className="chat-text-container relative -me-4 flex flex-1 flex-col overflow-y-hidden">
                     <div className="chat-flex flex h-40 w-full grow flex-col-reverse justify-start gap-4 overflow-y-auto py-2 pe-4 pb-4">
                       {/* currentMessage */}
+                      {chatMessagesCursor}
                       {currentMessage &&
                         Object.keys(currentMessage).map((key) => (
                           <Fragment key={key}>

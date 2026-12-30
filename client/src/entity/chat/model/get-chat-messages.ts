@@ -9,7 +9,7 @@ const getChatMessages = async (
 ): Promise<CursorPaginationResponse<ChatMessage>> => {
   const response = await http.get(
     SERVER_ENDPOINTS.chat.getChatMessages(companyId, conversationId),
-    { params: { cursorId } },
+    { params: { cursorId, limit: 10 } },
   );
 
   return response.data;

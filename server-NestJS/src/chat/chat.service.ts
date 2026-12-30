@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CursorAndLimitDto } from './dto/cursorAndLimit.dto.js';
+import { ChatGateway } from './chat.gateway.js';
 
 @Injectable()
 export class ChatService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly chatGateway: ChatGateway,
+  ) {}
 
   getChatMembers = async (companyId: string, dto: CursorAndLimitDto) => {
     const { limit, cursorId } = dto;
@@ -147,13 +151,21 @@ export class ChatService {
       limit: 1,
     });
 
-    return this.prisma.chatMessage.create({
+    const newMessage = await this.prisma.chatMessage.create({
       data: {
         conversationId: conversation.id,
         senderId: userId,
         message,
       },
     });
+
+    this.chatGateway.emitConversationUpdated(conversationId);
+    console.log(
+      'emitted conversation-updated for conversationId:',
+      conversationId,
+    );
+
+    return newMessage;
   };
 
   async requireConversationAccess({
